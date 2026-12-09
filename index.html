@@ -23,7 +23,14 @@ h1,h2,p{margin-top:0}h1{font-size:clamp(34px,9vw,50px);font-weight:400;line-heig
 .field{width:100%;padding:14px 16px;border:1px solid #ebcbd5;border-radius:14px;background:#fffafa;color:var(--ink);outline:none;margin:10px 0}.field:focus{border-color:var(--rose);box-shadow:0 0 0 3px #e9aebe33}
 .btn{border:0;border-radius:999px;padding:13px 22px;background:var(--rose);color:white;cursor:pointer;box-shadow:0 7px 18px #c9799330;transition:.2s}.btn:hover{background:#c97993;transform:translateY(-1px)}.btn.secondary{background:#fff;color:var(--deep);border:1px solid #edcbd5;box-shadow:none}
 #error{font:13px system-ui;color:#b34f70;min-height:18px}
-#story{padding:24px 16px 70px;max-width:760px;margin:auto}.top{text-align:center;padding:38px 12px 22px}.top h1{font-size:clamp(38px,9vw,62px)}
+#story{padding:24px 16px 70px;max-width:760px;margin:auto}.top{text-align:center;padding:30px 12px 22px}.top h1{font-size:clamp(38px,9vw,62px)}
+.anniversary-logo{display:block;width:min(100%,420px);height:auto;aspect-ratio:1424/1104;object-fit:contain;margin:0 auto 22px;border-radius:18px}
+.counter-label{font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.2em;color:#a87989;margin:8px 0 14px}
+.love-counter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:520px;margin:0 auto}
+.counter-unit{background:#ffffffc9;border:1px solid #f1d8df;border-radius:15px;padding:13px 4px;box-shadow:0 8px 22px #b9798d10}
+.counter-unit strong{display:block;color:#a05270;font:600 clamp(25px,7vw,36px)/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.counter-unit span{display:block;color:#a7838f;font:12px system-ui,sans-serif;margin-top:7px}
+.counter-note{font-size:14px;color:#a7838f;margin:16px 0 0}.counter-note span{color:#d98da5;font-size:19px}
 .nav{display:flex;gap:8px;overflow:auto;padding:10px 2px 18px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid #efd3dc;background:#fff9;color:#986b7b;border-radius:999px;padding:10px 14px;font:13px system-ui}.nav button.active{background:#d98da5;color:white;border-color:#d98da5}
 .chapter{background:#ffffffc9;border:1px solid #f1d8df;border-radius:24px;padding:25px 22px;margin:14px 0;box-shadow:0 12px 35px #b9798d12;animation:rise .6s both}.chapter h2{font-size:29px;font-weight:400;color:var(--deep);margin:7px 0 14px}.chapter p{font-size:16px;line-height:1.85;color:#846571;white-space:pre-line}.number{font:600 11px system-ui;letter-spacing:.18em;color:#c18a9b}
 .photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}.photo{aspect-ratio:4/5;border-radius:15px;background:linear-gradient(145deg,#f8dce4,#fdf4f1);display:grid;place-items:center;text-align:center;padding:12px;color:#b47d8e;font:13px system-ui;border:1px dashed #dfb4c1;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.quote{font-style:italic;font-size:21px!important;text-align:center;color:#b16f86!important;padding:12px}
@@ -58,11 +65,16 @@ h1,h2,p{margin-top:0}h1{font-size:clamp(34px,9vw,50px);font-weight:400;line-heig
 </section>
 
 <main id="story" class="hidden">
-  <header class="top">
-    <div class="eyebrow">Our first chapter</div>
-    <h1>365 ngày bên nhau</h1>
-    <p class="subtitle">Và đây là câu chuyện nhỏ của chúng mình…</p>
-    <div style="font-size:25px;color:#d98da5">♡　♡　♡</div>
+  <header class="top anniversary-top">
+    <img class="anniversary-logo" src="img/i1.png" alt="Logo kỷ niệm của chúng mình">
+    <div class="counter-label">CHÚNG MÌNH ĐÃ BÊN NHAU</div>
+    <div class="love-counter" aria-label="Thời gian bên nhau">
+      <div class="counter-unit"><strong id="countDays">0</strong><span>Ngày</span></div>
+      <div class="counter-unit"><strong id="countHours">00</strong><span>Giờ</span></div>
+      <div class="counter-unit"><strong id="countMinutes">00</strong><span>Phút</span></div>
+      <div class="counter-unit"><strong id="countSeconds">00</strong><span>Giây</span></div>
+    </div>
+    <p class="counter-note">Từng giây phút bên nhau đều đáng quý <span>♡</span></p>
   </header>
   <nav class="nav" aria-label="Các chương">
     <button class="active" data-target="c1">Lời mở đầu</button><button data-target="c2">Ngày đầu tiên</button><button data-target="c3">Những điều nhỏ bé</button><button data-target="c4">Album của chúng mình</button><button data-target="c5">Gửi người thương</button>
@@ -100,6 +112,23 @@ const story = document.getElementById('story');
 const music = document.getElementById('anniversaryMusic');
 const musicToggle = document.getElementById('musicToggle');
 let musicStarted = false;
+
+// Mốc bắt đầu: 20/12/2025 lúc 00:00 theo giờ Việt Nam (UTC+7).
+const relationshipStart = new Date('2025-12-20T00:00:00+07:00');
+const pad2 = value => String(value).padStart(2, '0');
+function updateLoveCounter() {
+  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - relationshipStart.getTime()) / 1000));
+  const days = Math.floor(elapsedSeconds / 86400);
+  const hours = Math.floor((elapsedSeconds % 86400) / 3600);
+  const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+  const seconds = elapsedSeconds % 60;
+  document.getElementById('countDays').textContent = days;
+  document.getElementById('countHours').textContent = pad2(hours);
+  document.getElementById('countMinutes').textContent = pad2(minutes);
+  document.getElementById('countSeconds').textContent = pad2(seconds);
+}
+updateLoveCounter();
+setInterval(updateLoveCounter, 1000);
 
 document.getElementById('openHeart').addEventListener('click', async () => {
   if (gate.classList.contains('opening')) return;
