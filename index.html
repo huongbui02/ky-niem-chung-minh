@@ -75,6 +75,10 @@ h1,h2,p{margin-top:0}h1{font-size:clamp(34px,9vw,50px);font-weight:400;line-heig
 .lightbox-inner{position:relative;max-width:100%;max-height:100%;display:grid;place-items:center}
 .lightbox-image{display:block;max-width: min(92vw,900px);max-height:82svh;object-fit:contain;border-radius:12px;box-shadow:0 15px 55px #0005}
 .lightbox-close{position:fixed;right:18px;top:max(18px,env(safe-area-inset-top));z-index:2;border:1px solid #ffffff66;background:#ffffff20;color:white;border-radius:50%;width:42px;height:42px;font:24px system-ui;cursor:pointer}
+.lightbox-nav{position:fixed;z-index:42;top:50%;transform:translateY(-50%);width:44px;height:64px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff20;color:white;font:38px/1 system-ui;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.lightbox-prev{left:10px}.lightbox-next{right:10px}
+.lightbox-position{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font:13px system-ui,sans-serif;text-shadow:0 1px 5px #0008;pointer-events:none}
+@media(max-width:420px){.lightbox-nav{width:36px;height:54px;font-size:32px}.lightbox-prev{left:6px}.lightbox-next{right:6px}.lightbox-image{max-width:86vw}}
 .love-pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.2);font:72px system-ui;color:#ff9bb9;text-shadow:0 0 14px white,0 0 35px #ff8fb5;opacity:0;pointer-events:none}
 .lightbox.show-heart .love-pop{animation:photoHeart 1s ease-out forwards}
 @keyframes photoHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}65%{opacity:1;transform:translate(-50%,-65%) scale(1)}100%{opacity:0;transform:translate(-50%,-95%) scale(.8)}}
@@ -155,7 +159,10 @@ Thương em thật nhiều.</p><p class="quote">“Một năm đã qua. Vẫn l�
 </div>
 <div class="lightbox hidden" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh">
   <button class="lightbox-close" id="closeLightbox" type="button" aria-label="Đóng">×</button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Ảnh trước">‹</button>
   <div class="lightbox-inner"><img class="lightbox-image" id="lightboxImage" alt="Khoảnh khắc của chúng mình"><span class="love-pop" aria-hidden="true">♥</span></div>
+  <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Ảnh tiếp theo">›</button>
+  <div class="lightbox-position" id="lightboxPosition"></div>
 </div>
 <audio id="anniversaryMusic" preload="auto" src="mp3/anh-nang-cua-anh.mp3"></audio>
 <button class="music-toggle hidden" id="musicToggle" type="button">♫ Tạm dừng nhạc</button>
@@ -240,13 +247,33 @@ function shuffle(list) {
   }
   return copy;
 }
-function imageButton(photo, className) {
+// Lazy loading thật sự: chỉ gán src khi ảnh đi vào vùng nhìn thấy/đến gần.
+const lazyObservers = new Map();
+function observerFor(root) {
+  if (!('IntersectionObserver' in window)) return null;
+  if (!lazyObservers.has(root)) {
+    lazyObservers.set(root, new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const img = entry.target;
+        if (img.dataset.src && !img.src) img.src = img.dataset.src;
+        lazyObservers.get(root).unobserve(img);
+      });
+    }, {root, rootMargin: root === albumCarousel ? '0px 360px 0px 360px' : '220px'}));
+  }
+  return lazyObservers.get(root);
+}
+function imageButton(photo, className, root) {
   const button = document.createElement('button');
   button.type = 'button'; button.className = className;
   const img = document.createElement('img');
-  img.src = photo.download_url; img.alt = photo.name.replace(imageExtensions, '').replace(/[-_]/g, ' ');
+  img.dataset.src = photo.download_url;
+  img.alt = photo.name.replace(imageExtensions, '').replace(/[-_]/g, ' ');
   img.loading = 'lazy'; img.decoding = 'async';
   button.appendChild(img);
+  const observer = observerFor(root);
+  if (observer) observer.observe(img);
+  else img.src = img.dataset.src;
   button.addEventListener('click', () => showPhoto(photo));
   return button;
 }
@@ -259,12 +286,12 @@ function renderAlbum() {
     document.getElementById('albumGridCount').textContent = 'Chưa có ảnh';
     return;
   }
-  // Mỗi lần mở website, thứ tự ảnh được xáo trộn ngẫu nhiên.
-  shuffle(albumPhotos).forEach(photo => {
-    albumCarousel.appendChild(imageButton(photo, 'album-slide'));
-    albumGrid.appendChild(imageButton(photo, 'album-grid-item'));
+  albumPhotos = shuffle(albumPhotos);
+  albumPhotos.forEach(photo => {
+    albumCarousel.appendChild(imageButton(photo, 'album-slide', albumCarousel));
+    albumGrid.appendChild(imageButton(photo, 'album-grid-item', document.querySelector('.album-grid-wrap')));
   });
-  document.getElementById('albumGridCount').textContent = `${albumPhotos.length} ảnh · Dùng + / − để thu phóng lưới`;
+  document.getElementById('albumGridCount').textContent = `${albumPhotos.length} ảnh · Dùng + / − hoặc chụm hai ngón để thu phóng lưới`;
 }
 async function loadAlbum() {
   if (albumLoaded) return;
@@ -281,12 +308,38 @@ async function loadAlbum() {
     albumCarousel.replaceChildren(empty);
   }
 }
+let currentPhotoIndex = 0;
+let lightboxTouchX = null;
+function preloadPhoto(index) {
+  if (!albumPhotos.length) return;
+  const photo = albumPhotos[(index + albumPhotos.length) % albumPhotos.length];
+  const preloader = new Image();
+  preloader.decoding = 'async';
+  preloader.src = photo.download_url;
+}
 function showPhoto(photo) {
-  document.getElementById('lightboxImage').src = photo.download_url;
+  const found = albumPhotos.findIndex(item => item.download_url === photo.download_url);
+  currentPhotoIndex = Math.max(0, found);
+  displayLightboxPhoto();
   photoLightbox.classList.remove('hidden');
+}
+function displayLightboxPhoto() {
+  if (!albumPhotos.length) return;
+  const photo = albumPhotos[currentPhotoIndex];
+  const image = document.getElementById('lightboxImage');
+  image.src = photo.download_url;
+  image.alt = photo.name.replace(imageExtensions, '').replace(/[-_]/g, ' ');
+  document.getElementById('lightboxPosition').textContent = `${currentPhotoIndex + 1} / ${albumPhotos.length}`;
   photoLightbox.classList.remove('show-heart');
   void photoLightbox.offsetWidth;
   photoLightbox.classList.add('show-heart');
+  preloadPhoto(currentPhotoIndex + 1);
+  preloadPhoto(currentPhotoIndex - 1);
+}
+function moveLightbox(step) {
+  if (!albumPhotos.length) return;
+  currentPhotoIndex = (currentPhotoIndex + step + albumPhotos.length) % albumPhotos.length;
+  displayLightboxPhoto();
 }
 function closePhoto() { photoLightbox.classList.add('hidden'); photoLightbox.classList.remove('show-heart'); }
 document.getElementById('openAlbumGrid').addEventListener('click', () => {
@@ -295,7 +348,18 @@ document.getElementById('openAlbumGrid').addEventListener('click', () => {
 });
 document.getElementById('closeAlbumGrid').addEventListener('click', () => albumModal.classList.add('hidden'));
 document.getElementById('closeLightbox').addEventListener('click', closePhoto);
+document.getElementById('lightboxPrev').addEventListener('click', () => moveLightbox(-1));
+document.getElementById('lightboxNext').addEventListener('click', () => moveLightbox(1));
 photoLightbox.addEventListener('click', event => { if (event.target === photoLightbox) closePhoto(); });
+photoLightbox.addEventListener('touchstart', event => {
+  if (event.touches.length === 1) lightboxTouchX = event.touches[0].clientX;
+}, {passive:true});
+photoLightbox.addEventListener('touchend', event => {
+  if (lightboxTouchX === null || !event.changedTouches.length) return;
+  const delta = event.changedTouches[0].clientX - lightboxTouchX;
+  if (Math.abs(delta) > 45) moveLightbox(delta < 0 ? 1 : -1);
+  lightboxTouchX = null;
+}, {passive:true});
 document.getElementById('gridZoomIn').addEventListener('click', () => {
   gridThumbSize = Math.min(220, gridThumbSize + 24);
   albumGrid.style.setProperty('--thumb-size', gridThumbSize + 'px');
@@ -324,6 +388,10 @@ albumGrid.addEventListener('touchend', event => {
 }, {passive:true});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') { albumModal.classList.add('hidden'); closePhoto(); }
+  if (!photoLightbox.classList.contains('hidden')) {
+    if (event.key === 'ArrowRight') moveLightbox(1);
+    if (event.key === 'ArrowLeft') moveLightbox(-1);
+  }
 });
 
 document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
