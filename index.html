@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff3f6">
+<title>Một năm có nhau ♡</title>
+<style>
+:root{--pink:#f5cbd6;--rose:#d98da5;--deep:#92566b;--cream:#fff8f5;--ink:#684b55;--muted:#a7838f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(150deg,#fff8f7,#fff0f4 55%,#fce7ed);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+button,input{font:inherit}.screen{min-height:100svh;display:grid;place-items:center;padding:24px}.hidden{display:none!important}
+.card{width:min(100%,440px);text-align:center;background:#ffffffb8;border:1px solid #f1d5dd;border-radius:28px;padding:30px 24px;box-shadow:0 18px 55px #b9798d20;backdrop-filter:blur(12px)}
+.eyebrow{font:600 11px/1.5 system-ui;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+h1,h2,p{margin-top:0}h1{font-size:clamp(34px,9vw,50px);font-weight:400;line-height:1.12;color:var(--deep);margin:12px 0}
+.subtitle{font-size:16px;line-height:1.7;color:#997783}
+.envelope-wrap{width:min(78vw,280px);height:190px;margin:30px auto 24px;position:relative;cursor:pointer;filter:drop-shadow(0 14px 14px #b9798d30);transition:transform .3s}
+.envelope-wrap:hover{transform:translateY(-5px)}.env{position:absolute;inset:35px 0 0;background:#e9aebe;border-radius:8px 8px 16px 16px;overflow:hidden}
+.env:before{content:"";position:absolute;inset:0;background:linear-gradient(140deg,transparent 49%,#d98da5 50%) left/50% 100% no-repeat,linear-gradient(220deg,transparent 49%,#f2c4d0 50%) right/50% 100% no-repeat}
+.flap{position:absolute;top:35px;left:0;width:100%;height:100px;background:#f4cbd5;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:3}
+.letter{position:absolute;z-index:2;left:9%;top:12px;width:82%;height:145px;background:#fffaf8;border-radius:8px;padding:18px 8px;color:#bd718a;font-size:22px;box-shadow:0 2px 9px #9b5c701c;transition:transform .8s}
+.seal{position:absolute;z-index:4;left:calc(50% - 20px);top:99px;width:40px;height:40px;border-radius:50%;background:#c97993;color:white;display:grid;place-items:center;font-size:19px}
+.envelope-wrap.open .flap{transform:rotateX(180deg);z-index:1}.envelope-wrap.open .letter{transform:translateY(-75px)}
+.field{width:100%;padding:14px 16px;border:1px solid #ebcbd5;border-radius:14px;background:#fffafa;color:var(--ink);outline:none;margin:10px 0}.field:focus{border-color:var(--rose);box-shadow:0 0 0 3px #e9aebe33}
+.btn{border:0;border-radius:999px;padding:13px 22px;background:var(--rose);color:white;cursor:pointer;box-shadow:0 7px 18px #c9799330;transition:.2s}.btn:hover{background:#c97993;transform:translateY(-1px)}.btn.secondary{background:#fff;color:var(--deep);border:1px solid #edcbd5;box-shadow:none}
+#error{font:13px system-ui;color:#b34f70;min-height:18px}
+#story{padding:24px 16px 70px;max-width:760px;margin:auto}.top{text-align:center;padding:38px 12px 22px}.top h1{font-size:clamp(38px,9vw,62px)}
+.nav{display:flex;gap:8px;overflow:auto;padding:10px 2px 18px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid #efd3dc;background:#fff9;color:#986b7b;border-radius:999px;padding:10px 14px;font:13px system-ui}.nav button.active{background:#d98da5;color:white;border-color:#d98da5}
+.chapter{background:#ffffffc9;border:1px solid #f1d8df;border-radius:24px;padding:25px 22px;margin:14px 0;box-shadow:0 12px 35px #b9798d12;animation:rise .6s both}.chapter h2{font-size:29px;font-weight:400;color:var(--deep);margin:7px 0 14px}.chapter p{font-size:16px;line-height:1.85;color:#846571;white-space:pre-line}.number{font:600 11px system-ui;letter-spacing:.18em;color:#c18a9b}
+.photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}.photo{aspect-ratio:4/5;border-radius:15px;background:linear-gradient(145deg,#f8dce4,#fdf4f1);display:grid;place-items:center;text-align:center;padding:12px;color:#b47d8e;font:13px system-ui;border:1px dashed #dfb4c1;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.quote{font-style:italic;font-size:21px!important;text-align:center;color:#b16f86!important;padding:12px}
+.footer{text-align:center;color:#b38a98;font-size:13px;padding:35px 10px}.heart{color:#d98da5}
+.heart-screen{min-height:100svh;display:grid;place-items:center;padding:24px;text-align:center}
+.heart-card{width:min(100%,440px);padding:34px 22px 38px;border:1px solid #f2d2dc;border-radius:30px;background:#ffffffbd;box-shadow:0 18px 60px #b9798d24;backdrop-filter:blur(12px)}
+.heart-button{display:grid;place-items:center;width:180px;height:180px;margin:26px auto 20px;border:0;background:transparent;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.big-heart{font-family:system-ui,sans-serif;font-size:112px;line-height:1;color:#e58da9;text-shadow:0 0 10px #f6b8cc,0 0 24px #f3a8c1,0 0 48px #e98eae;animation:heartbeat 1.35s ease-in-out infinite;transition:filter .35s,transform .35s}
+.heart-button:active .big-heart{transform:scale(1.22);filter:brightness(1.18);text-shadow:0 0 18px #fff,0 0 38px #f3a8c1,0 0 70px #e779a0}
+.heart-button:focus-visible{outline:3px solid #d98da5;outline-offset:6px}
+.heart-hint{font:13px/1.7 system-ui,sans-serif;color:#a7838f}
+.heart-screen.opening .big-heart{animation:heartGlow .75s ease forwards}
+@keyframes heartbeat{0%,100%{transform:scale(1);filter:brightness(1)}15%{transform:scale(1.1);filter:brightness(1.15)}30%{transform:scale(1)}45%{transform:scale(1.07)}60%{transform:scale(1)}}
+@keyframes heartGlow{0%{transform:scale(1);filter:brightness(1)}45%{transform:scale(1.45);filter:brightness(1.7);text-shadow:0 0 24px #fff,0 0 55px #f5a9c2,0 0 100px #e779a0}100%{transform:scale(.2);opacity:0}}
+.music-toggle{position:fixed;right:16px;bottom:16px;z-index:10;border:1px solid #edcbd5;border-radius:999px;background:#fffdf0ed;color:#986b7b;padding:11px 15px;box-shadow:0 6px 20px #b9798d20;font:13px system-ui,sans-serif;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(min-width:650px){.chapter{padding:34px 40px}.photo-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<section class="heart-screen" id="gate">
+  <div class="heart-card">
+    <div class="eyebrow">A little something for you</div>
+    <h1>Một năm<br>có nhau ♡</h1>
+    <p class="subtitle">Có một điều nhỏ bé muốn gửi đến em…</p>
+    <button class="heart-button" id="openHeart" type="button" aria-label="Chạm để mở thiệp">
+      <span class="big-heart" aria-hidden="true">♥</span>
+    </button>
+    <p class="heart-hint">Chạm vào trái tim để mở thiệp nhé</p>
+    <p class="eyebrow" style="margin:18px 0 0;letter-spacing:.08em;text-transform:none">Made with love, just for us</p>
+  </div>
+</section>
+
+<main id="story" class="hidden">
+  <header class="top">
+    <div class="eyebrow">Our first chapter</div>
+    <h1>365 ngày bên nhau</h1>
+    <p class="subtitle">Và đây là câu chuyện nhỏ của chúng mình…</p>
+    <div style="font-size:25px;color:#d98da5">♡　♡　♡</div>
+  </header>
+  <nav class="nav" aria-label="Các chương">
+    <button class="active" data-target="c1">Lời mở đầu</button><button data-target="c2">Ngày đầu tiên</button><button data-target="c3">Những điều nhỏ bé</button><button data-target="c4">Album của chúng mình</button><button data-target="c5">Gửi người thương</button>
+  </nav>
+  <section class="chapter" id="c1"><div class="number">CHƯƠNG 01</div><h2>Mình đã gặp nhau như thế</h2><p>Có thể một năm không phải quãng thời gian quá dài, nhưng đủ để một người trở thành một phần thật đặc biệt trong cuộc sống của người kia.
+
+Cảm ơn vì đã xuất hiện, đã ở lại và cùng mình viết nên những ngày tháng thật đáng nhớ.</p><p class="quote">“Điều tuyệt vời nhất không phải là thời gian, mà là người cùng mình đi qua thời gian ấy.”</p></section>
+  <section class="chapter" id="c2"><div class="number">CHƯƠNG 02</div><h2>Ngày đầu tiên ♡</h2><p>Ngày chúng mình chính thức bên nhau: <strong>[ĐIỀN NGÀY KỶ NIỆM]</strong>
+
+Mình vẫn nhớ [ĐIỀN KỶ NIỆM / CÂU CHUYỆN NGÀY ĐẦU]. Có những điều tưởng nhỏ thôi, nhưng mỗi lần nhớ lại vẫn khiến mình mỉm cười.</p></section>
+  <section class="chapter" id="c3"><div class="number">CHƯƠNG 03</div><h2>Những điều nhỏ bé</h2><p>Mình yêu những lần [ĐIỀN MỘT THÓI QUEN ĐÁNG YÊU], những cuộc trò chuyện chẳng cần lý do, những lúc cùng nhau cười vì chuyện ngốc nghếch.
+
+Cảm ơn vì cả những ngày vui lẫn những lúc chưa hoàn hảo. Mình mong chúng ta vẫn luôn chọn lắng nghe và dịu dàng với nhau.</p></section>
+  <section class="chapter" id="c4"><div class="number">CHƯƠNG 04</div><h2>Một cuốn album nhỏ</h2><p>Thay những khung bên dưới bằng ảnh của hai bạn. Hãy chọn những khoảnh khắc mà mỗi lần nhìn lại đều thấy thương.</p>
+    <div class="photo-grid">
+      <div class="photo">Ảnh kỷ niệm 01<br><small>Thay ảnh trong thư mục</small></div>
+      <div class="photo">Ảnh kỷ niệm 02<br><small>Thay ảnh trong thư mục</small></div>
+      <div class="photo">Ảnh kỷ niệm 03<br><small>Thay ảnh trong thư mục</small></div>
+    </div>
+  </section>
+  <section class="chapter" id="c5"><div class="number">CHƯƠNG 05</div><h2>Gửi người mình thương</h2><p>Cảm ơn em vì một năm vừa qua. Cảm ơn vì những cái ôm, những nụ cười, sự quan tâm và cả những điều bình dị mà đôi khi mình chưa kịp nói thành lời.
+
+Mình không biết tương lai sẽ có những bất ngờ gì, nhưng mình mong cả hai sẽ tiếp tục nắm tay nhau, cùng trưởng thành và tạo thêm thật nhiều kỷ niệm.
+
+Chúc mừng kỷ niệm một năm của chúng mình. Mong rằng đây chỉ là chương đầu tiên trong thật nhiều chương tiếp theo.
+
+Thương em thật nhiều.</p><p class="quote">“Một năm đã qua. Vẫn là em. Vẫn là chúng ta. Và vẫn còn rất nhiều ngày mai.”</p></section>
+  <div class="footer">Made with <span class="heart">♥</span> for us · Forever begins in little moments</div>
+</main>
+<audio id="anniversaryMusic" preload="auto" src="mp3/anh-nang-cua-anh.mp3"></audio>
+<button class="music-toggle hidden" id="musicToggle" type="button">♫ Tạm dừng nhạc</button>
+<script>
+const gate = document.getElementById('gate');
+const story = document.getElementById('story');
+const music = document.getElementById('anniversaryMusic');
+const musicToggle = document.getElementById('musicToggle');
+let musicStarted = false;
+
+document.getElementById('openHeart').addEventListener('click', async () => {
+  if (gate.classList.contains('opening')) return;
+  gate.classList.add('opening');
+
+  // Mulai lagu pada menit 01:00. File MP3 perlu được tải lên thư mục mp3.
+  try {
+    music.currentTime = 60;
+    await music.play();
+    musicStarted = true;
+    musicToggle.textContent = '♫ Tạm dừng nhạc';
+  } catch (error) {
+    musicToggle.textContent = '♫ Phát nhạc';
+  }
+  musicToggle.classList.remove('hidden');
+
+  setTimeout(() => {
+    gate.classList.add('hidden');
+    story.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }, 720);
+});
+
+musicToggle.addEventListener('click', async () => {
+  if (music.paused) {
+    try {
+      if (!musicStarted) music.currentTime = 60;
+      await music.play();
+      musicStarted = true;
+      musicToggle.textContent = '♫ Tạm dừng nhạc';
+    } catch (error) {
+      musicToggle.textContent = '♫ Không phát được nhạc';
+    }
+  } else {
+    music.pause();
+    musicToggle.textContent = '♫ Phát nhạc';
+  }
+});
+document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');document.getElementById(btn.dataset.target).scrollIntoView({behavior:'smooth',block:'start'});
+}));
+</script>
+</body></html>
