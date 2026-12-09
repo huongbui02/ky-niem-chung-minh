@@ -47,6 +47,39 @@ h1,h2,p{margin-top:0}h1{font-size:clamp(34px,9vw,50px);font-weight:400;line-heig
 @keyframes heartGlow{0%{transform:scale(1);filter:brightness(1)}45%{transform:scale(1.45);filter:brightness(1.7);text-shadow:0 0 24px #fff,0 0 55px #f5a9c2,0 0 100px #e779a0}100%{transform:scale(.2);opacity:0}}
 .music-toggle{position:fixed;right:16px;bottom:16px;z-index:10;border:1px solid #edcbd5;border-radius:999px;background:#fffdf0ed;color:#986b7b;padding:11px 15px;box-shadow:0 6px 20px #b9798d20;font:13px system-ui,sans-serif;cursor:pointer}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* Album */
+.album-chapter{padding:22px 16px 24px}
+.album-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.album-title{display:flex;align-items:center;gap:9px;margin:0!important;font-size:30px!important}
+.album-title img{width:30px;height:30px;object-fit:contain;border-radius:7px}
+.album-open{border:1px solid #edcbd5;background:#fff;color:#986b7b;border-radius:999px;padding:9px 13px;font:12px system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.album-carousel{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:#e5b9c7 transparent;-webkit-overflow-scrolling:touch}
+.album-slide{flex:0 0 min(76vw,270px);height:330px;scroll-snap-align:center;border:0;padding:0;background:#f8e5eb;border-radius:19px;overflow:hidden;position:relative;box-shadow:0 10px 25px #b9798d18;cursor:zoom-in}
+.album-slide img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .5s}
+.album-slide:active img{transform:scale(1.04)}
+.album-empty{min-height:190px;border:1px dashed #e6bdca;border-radius:18px;display:grid;place-items:center;text-align:center;padding:24px;color:#a7838f;font:14px/1.7 system-ui,sans-serif;background:#fff9}
+.album-dots{font:12px system-ui,sans-serif;color:#ad8291;text-align:center;margin:2px 0 0}
+.album-modal{position:fixed;inset:0;z-index:30;background:#fff8f7;display:flex;flex-direction:column;padding: max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));}
+.album-modal.hidden,.lightbox.hidden{display:none!important}
+.album-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 14px}
+.album-modal-head h2{margin:0;color:var(--deep);font-size:23px;font-weight:400}
+.album-tools{display:flex;align-items:center;gap:7px}
+.album-tool,.album-close{border:1px solid #edcbd5;background:#fff;color:#986b7b;border-radius:999px;min-width:38px;height:38px;padding:0 11px;font:16px system-ui;cursor:pointer}
+.album-grid-wrap{overflow:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--thumb-size,112px),1fr));gap:8px;align-content:start;transition:grid-template-columns .2s}
+.album-grid-item{aspect-ratio:1;border:0;border-radius:10px;overflow:hidden;padding:0;background:#f4dce4;cursor:zoom-in}
+.album-grid-item img{width:100%;height:100%;object-fit:cover;display:block}
+.album-grid-count{font:12px system-ui,sans-serif;color:#a7838f;padding:10px 2px 0;text-align:center}
+.lightbox{position:fixed;inset:0;z-index:40;background:#241a20ed;display:grid;place-items:center;padding:22px}
+.lightbox-inner{position:relative;max-width:100%;max-height:100%;display:grid;place-items:center}
+.lightbox-image{display:block;max-width: min(92vw,900px);max-height:82svh;object-fit:contain;border-radius:12px;box-shadow:0 15px 55px #0005}
+.lightbox-close{position:fixed;right:18px;top:max(18px,env(safe-area-inset-top));z-index:2;border:1px solid #ffffff66;background:#ffffff20;color:white;border-radius:50%;width:42px;height:42px;font:24px system-ui;cursor:pointer}
+.love-pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.2);font:72px system-ui;color:#ff9bb9;text-shadow:0 0 14px white,0 0 35px #ff8fb5;opacity:0;pointer-events:none}
+.lightbox.show-heart .love-pop{animation:photoHeart 1s ease-out forwards}
+@keyframes photoHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}65%{opacity:1;transform:translate(-50%,-65%) scale(1)}100%{opacity:0;transform:translate(-50%,-95%) scale(.8)}}
+@media(min-width:650px){.album-slide{flex-basis:300px;height:370px}.album-chapter{padding:30px 28px}}
+
 @media(min-width:650px){.chapter{padding:34px 40px}.photo-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -76,26 +109,29 @@ h1,h2,p{margin-top:0}h1{font-size:clamp(34px,9vw,50px);font-weight:400;line-heig
     </div>
     <p class="counter-note">Từng giây phút bên nhau đều đáng quý <span>♡</span></p>
   </header>
-  <nav class="nav" aria-label="Các chương">
-    <button class="active" data-target="c1">Lời mở đầu</button><button data-target="c2">Ngày đầu tiên</button><button data-target="c3">Những điều nhỏ bé</button><button data-target="c4">Album của chúng mình</button><button data-target="c5">Gửi người thương</button>
+  <nav class="nav" aria-label="Các ô kỷ niệm">
+    <button class="active" data-target="c1">Ô 1 · Lời mở đầu</button><button data-target="c2">Ô 2 · Ngày đầu tiên</button><button data-target="c3">Ô 3 · Những điều nhỏ bé</button><button data-target="c4">Ô 4 · Album</button><button data-target="c5">Ô 5 · Gửi người thương</button>
   </nav>
-  <section class="chapter" id="c1"><div class="number">CHƯƠNG 01</div><h2>Mình đã gặp nhau như thế</h2><p>Có thể một năm không phải quãng thời gian quá dài, nhưng đủ để một người trở thành một phần thật đặc biệt trong cuộc sống của người kia.
+  <section class="chapter" id="c1"><div class="number">Ô 1</div><h2>Mình đã gặp nhau như thế</h2><p>Có thể một năm không phải quãng thời gian quá dài, nhưng đủ để một người trở thành một phần thật đặc biệt trong cuộc sống của người kia.
 
 Cảm ơn vì đã xuất hiện, đã ở lại và cùng mình viết nên những ngày tháng thật đáng nhớ.</p><p class="quote">“Điều tuyệt vời nhất không phải là thời gian, mà là người cùng mình đi qua thời gian ấy.”</p></section>
-  <section class="chapter" id="c2"><div class="number">CHƯƠNG 02</div><h2>Ngày đầu tiên ♡</h2><p>Ngày chúng mình chính thức bên nhau: <strong>[ĐIỀN NGÀY KỶ NIỆM]</strong>
+  <section class="chapter" id="c2"><div class="number">Ô 2</div><h2>Ngày đầu tiên ♡</h2><p>Ngày chúng mình chính thức bên nhau: <strong>[ĐIỀN NGÀY KỶ NIỆM]</strong>
 
 Mình vẫn nhớ [ĐIỀN KỶ NIỆM / CÂU CHUYỆN NGÀY ĐẦU]. Có những điều tưởng nhỏ thôi, nhưng mỗi lần nhớ lại vẫn khiến mình mỉm cười.</p></section>
-  <section class="chapter" id="c3"><div class="number">CHƯƠNG 03</div><h2>Những điều nhỏ bé</h2><p>Mình yêu những lần [ĐIỀN MỘT THÓI QUEN ĐÁNG YÊU], những cuộc trò chuyện chẳng cần lý do, những lúc cùng nhau cười vì chuyện ngốc nghếch.
+  <section class="chapter" id="c3"><div class="number">Ô 3</div><h2>Những điều nhỏ bé</h2><p>Mình yêu những lần [ĐIỀN MỘT THÓI QUEN ĐÁNG YÊU], những cuộc trò chuyện chẳng cần lý do, những lúc cùng nhau cười vì chuyện ngốc nghếch.
 
 Cảm ơn vì cả những ngày vui lẫn những lúc chưa hoàn hảo. Mình mong chúng ta vẫn luôn chọn lắng nghe và dịu dàng với nhau.</p></section>
-  <section class="chapter" id="c4"><div class="number">CHƯƠNG 04</div><h2>Một cuốn album nhỏ</h2><p>Thay những khung bên dưới bằng ảnh của hai bạn. Hãy chọn những khoảnh khắc mà mỗi lần nhìn lại đều thấy thương.</p>
-    <div class="photo-grid">
-      <div class="photo">Ảnh kỷ niệm 01<br><small>Thay ảnh trong thư mục</small></div>
-      <div class="photo">Ảnh kỷ niệm 02<br><small>Thay ảnh trong thư mục</small></div>
-      <div class="photo">Ảnh kỷ niệm 03<br><small>Thay ảnh trong thư mục</small></div>
+  <section class="chapter album-chapter" id="c4">
+    <div class="album-heading">
+      <button class="album-open" id="openAlbumGrid" type="button">Mở Album</button>
+      <h2 class="album-title"><img src="img/i1.png" alt="">Album</h2>
+      <span style="width:70px" aria-hidden="true"></span>
+    </div>
+    <div id="albumCarousel" class="album-carousel" aria-label="Album ảnh vuốt ngang">
+      <div class="album-empty">Đang tải những khoảnh khắc của chúng mình…</div>
     </div>
   </section>
-  <section class="chapter" id="c5"><div class="number">CHƯƠNG 05</div><h2>Gửi người mình thương</h2><p>Cảm ơn em vì một năm vừa qua. Cảm ơn vì những cái ôm, những nụ cười, sự quan tâm và cả những điều bình dị mà đôi khi mình chưa kịp nói thành lời.
+  <section class="chapter" id="c5"><div class="number">Ô 5</div><h2>Gửi người mình thương</h2><p>Cảm ơn em vì một năm vừa qua. Cảm ơn vì những cái ôm, những nụ cười, sự quan tâm và cả những điều bình dị mà đôi khi mình chưa kịp nói thành lời.
 
 Mình không biết tương lai sẽ có những bất ngờ gì, nhưng mình mong cả hai sẽ tiếp tục nắm tay nhau, cùng trưởng thành và tạo thêm thật nhiều kỷ niệm.
 
@@ -104,6 +140,23 @@ Chúc mừng kỷ niệm một năm của chúng mình. Mong rằng đây chỉ 
 Thương em thật nhiều.</p><p class="quote">“Một năm đã qua. Vẫn là em. Vẫn là chúng ta. Và vẫn còn rất nhiều ngày mai.”</p></section>
   <div class="footer">Made with <span class="heart">♥</span> for us · Forever begins in little moments</div>
 </main>
+
+<div class="album-modal hidden" id="albumModal" role="dialog" aria-modal="true" aria-label="Mở Album">
+  <div class="album-modal-head">
+    <h2>Album của chúng mình ♡</h2>
+    <div class="album-tools">
+      <button class="album-tool" id="gridZoomOut" type="button" aria-label="Thu nhỏ ảnh">−</button>
+      <button class="album-tool" id="gridZoomIn" type="button" aria-label="Phóng to ảnh">+</button>
+      <button class="album-close" id="closeAlbumGrid" type="button" aria-label="Đóng">×</button>
+    </div>
+  </div>
+  <div class="album-grid-wrap"><div class="album-grid" id="albumGrid" style="--thumb-size:112px"></div></div>
+  <div class="album-grid-count" id="albumGridCount"></div>
+</div>
+<div class="lightbox hidden" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh">
+  <button class="lightbox-close" id="closeLightbox" type="button" aria-label="Đóng">×</button>
+  <div class="lightbox-inner"><img class="lightbox-image" id="lightboxImage" alt="Khoảnh khắc của chúng mình"><span class="love-pop" aria-hidden="true">♥</span></div>
+</div>
 <audio id="anniversaryMusic" preload="auto" src="mp3/anh-nang-cua-anh.mp3"></audio>
 <button class="music-toggle hidden" id="musicToggle" type="button">♫ Tạm dừng nhạc</button>
 <script>
@@ -148,6 +201,7 @@ document.getElementById('openHeart').addEventListener('click', async () => {
   setTimeout(() => {
     gate.classList.add('hidden');
     story.classList.remove('hidden');
+    loadAlbum();
     window.scrollTo(0, 0);
   }, 720);
 });
@@ -167,6 +221,111 @@ musicToggle.addEventListener('click', async () => {
     musicToggle.textContent = '♫ Phát nhạc';
   }
 });
+
+// Album: đọc trực tiếp danh sách ảnh trong thư mục /album của repository GitHub.
+const albumCarousel = document.getElementById('albumCarousel');
+const albumGrid = document.getElementById('albumGrid');
+const albumModal = document.getElementById('albumModal');
+const photoLightbox = document.getElementById('photoLightbox');
+const albumFilesApi = 'https://api.github.com/repos/huongbui02/ky-niem-chung-minh/contents/album?ref=main';
+const imageExtensions = /\.(jpe?g|png|webp|gif|avif)$/i;
+let albumPhotos = [];
+let gridThumbSize = 112;
+let albumLoaded = false;
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function imageButton(photo, className) {
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = className;
+  const img = document.createElement('img');
+  img.src = photo.download_url; img.alt = photo.name.replace(imageExtensions, '').replace(/[-_]/g, ' ');
+  img.loading = 'lazy'; img.decoding = 'async';
+  button.appendChild(img);
+  button.addEventListener('click', () => showPhoto(photo));
+  return button;
+}
+function renderAlbum() {
+  albumCarousel.replaceChildren(); albumGrid.replaceChildren();
+  if (!albumPhotos.length) {
+    const empty = document.createElement('div'); empty.className = 'album-empty';
+    empty.innerHTML = 'Chưa có ảnh trong album.<br>Hãy tải ảnh vào thư mục <b>album</b> trên GitHub nhé ♡';
+    albumCarousel.appendChild(empty);
+    document.getElementById('albumGridCount').textContent = 'Chưa có ảnh';
+    return;
+  }
+  // Mỗi lần mở website, thứ tự ảnh được xáo trộn ngẫu nhiên.
+  shuffle(albumPhotos).forEach(photo => {
+    albumCarousel.appendChild(imageButton(photo, 'album-slide'));
+    albumGrid.appendChild(imageButton(photo, 'album-grid-item'));
+  });
+  document.getElementById('albumGridCount').textContent = `${albumPhotos.length} ảnh · Dùng + / − để thu phóng lưới`;
+}
+async function loadAlbum() {
+  if (albumLoaded) return;
+  albumLoaded = true;
+  try {
+    const response = await fetch(albumFilesApi, {headers:{'Accept':'application/vnd.github+json'}});
+    if (!response.ok) throw new Error('Không đọc được thư mục album');
+    const files = await response.json();
+    albumPhotos = files.filter(file => file.type === 'file' && imageExtensions.test(file.name) && file.download_url);
+    renderAlbum();
+  } catch (error) {
+    const empty = document.createElement('div'); empty.className = 'album-empty';
+    empty.textContent = 'Chưa tải được album. Kiểm tra kết nối mạng hoặc thư mục /album trên GitHub nhé.';
+    albumCarousel.replaceChildren(empty);
+  }
+}
+function showPhoto(photo) {
+  document.getElementById('lightboxImage').src = photo.download_url;
+  photoLightbox.classList.remove('hidden');
+  photoLightbox.classList.remove('show-heart');
+  void photoLightbox.offsetWidth;
+  photoLightbox.classList.add('show-heart');
+}
+function closePhoto() { photoLightbox.classList.add('hidden'); photoLightbox.classList.remove('show-heart'); }
+document.getElementById('openAlbumGrid').addEventListener('click', () => {
+  albumModal.classList.remove('hidden');
+  loadAlbum();
+});
+document.getElementById('closeAlbumGrid').addEventListener('click', () => albumModal.classList.add('hidden'));
+document.getElementById('closeLightbox').addEventListener('click', closePhoto);
+photoLightbox.addEventListener('click', event => { if (event.target === photoLightbox) closePhoto(); });
+document.getElementById('gridZoomIn').addEventListener('click', () => {
+  gridThumbSize = Math.min(220, gridThumbSize + 24);
+  albumGrid.style.setProperty('--thumb-size', gridThumbSize + 'px');
+});
+document.getElementById('gridZoomOut').addEventListener('click', () => {
+  gridThumbSize = Math.max(64, gridThumbSize - 24);
+  albumGrid.style.setProperty('--thumb-size', gridThumbSize + 'px');
+});
+let pinchStart = 0;
+let pinchBaseSize = gridThumbSize;
+albumGrid.addEventListener('touchstart', event => {
+  if (event.touches.length === 2) {
+    pinchStart = Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);
+    pinchBaseSize = gridThumbSize;
+  }
+}, {passive:true});
+albumGrid.addEventListener('touchmove', event => {
+  if (event.touches.length !== 2 || !pinchStart) return;
+  event.preventDefault();
+  const distance = Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);
+  gridThumbSize = Math.max(64, Math.min(220, Math.round(pinchBaseSize * distance / pinchStart)));
+  albumGrid.style.setProperty('--thumb-size', gridThumbSize + 'px');
+}, {passive:false});
+albumGrid.addEventListener('touchend', event => {
+  if (event.touches.length < 2) pinchStart = 0;
+}, {passive:true});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') { albumModal.classList.add('hidden'); closePhoto(); }
+});
+
 document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
   document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');document.getElementById(btn.dataset.target).scrollIntoView({behavior:'smooth',block:'start'});
