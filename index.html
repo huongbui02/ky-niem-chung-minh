@@ -300,42 +300,67 @@ function setupInfiniteAlbumCarousel() {
   if (albumCarouselLoopReady || albumPhotos.length < 2) return;
   albumCarouselLoopReady = true;
 
-  // Tạo một ảnh đệm ở mỗi đầu để người xem có thể vuốt vòng liên tục.
-  const firstPhoto = albumPhotos[0];
-  const lastPhoto = albumPhotos[albumPhotos.length - 1];
-  const lastClone = imageButton(lastPhoto, 'album-slide album-slide-clone', albumCarousel);
-  const firstClone = imageButton(firstPhoto, 'album-slide album-slide-clone', albumCarousel);
+  // Clone một ảnh ở mỗi đầu để tạo vòng lặp liền mạch.
+  const lastClone = imageButton(albumPhotos[albumPhotos.length - 1], 'album-slide album-slide-clone', albumCarousel);
+  const firstClone = imageButton(albumPhotos[0], 'album-slide album-slide-clone', albumCarousel);
   lastClone.dataset.loopClone = 'last';
   firstClone.dataset.loopClone = 'first';
   albumCarousel.prepend(lastClone);
   albumCarousel.append(firstClone);
 
-  const jumpToRealSlide = () => {
-    const firstReal = albumCarousel.children[1];
-    if (firstReal) albumCarousel.scrollLeft = firstReal.offsetLeft - albumCarousel.offsetLeft;
+  const centeredScrollLeft = (slide) => {
+    const containerRect = albumCarousel.getBoundingClientRect();
+    const slideRect = slide.getBoundingClientRect();
+    return albumCarousel.scrollLeft + slideRect.left - containerRect.left
+      - (albumCarousel.clientWidth - slideRect.width) / 2;
   };
-  requestAnimationFrame(jumpToRealSlide);
+
+  const jumpToSlide = (slide) => {
+    if (!slide) return;
+    albumCarousel.scrollLeft = centeredScrollLeft(slide);
+  };
+
+  const jumpToFirstReal = () => jumpToSlide(albumCarousel.children[1]);
+  requestAnimationFrame(() => requestAnimationFrame(jumpToFirstReal));
 
   let settleTimer;
+  let normalizing = false;
   const normalizePosition = () => {
-    const slides = albumCarousel.querySelectorAll('.album-slide');
+    if (normalizing) return;
+    const slides = Array.from(albumCarousel.querySelectorAll('.album-slide'));
     if (slides.length < 4) return;
-    const firstCloneEl = slides[0];
-    const lastCloneEl = slides[slides.length - 1];
-    const near = (a, b) => Math.abs(a - b) < 8;
-    if (near(albumCarousel.scrollLeft, firstCloneEl.offsetLeft - albumCarousel.offsetLeft)) {
-      const realLast = slides[slides.length - 2];
-      albumCarousel.scrollLeft = realLast.offsetLeft - albumCarousel.offsetLeft;
-    } else if (near(albumCarousel.scrollLeft, lastCloneEl.offsetLeft - albumCarousel.offsetLeft)) {
-      const realFirst = slides[1];
-      albumCarousel.scrollLeft = realFirst.offsetLeft - albumCarousel.offsetLeft;
+
+    const containerCenter = albumCarousel.getBoundingClientRect().left + albumCarousel.clientWidth / 2;
+    let nearest = 0;
+    let nearestDistance = Infinity;
+    slides.forEach((slide, index) => {
+      const rect = slide.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - containerCenter);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = index;
+      }
+    });
+
+    // Nếu đang ở ảnh đệm đầu/cuối, nhảy tức thì về ảnh thật tương ứng.
+    let target = null;
+    if (nearest === 0) target = slides[slides.length - 2];
+    else if (nearest === slides.length - 1) target = slides[1];
+
+    if (target) {
+      normalizing = true;
+      jumpToSlide(target);
+      requestAnimationFrame(() => { normalizing = false; });
     }
   };
-  albumCarousel.addEventListener('scroll', () => {
+
+  const scheduleNormalize = () => {
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(normalizePosition, 140);
-  }, {passive:true});
-  window.addEventListener('resize', () => requestAnimationFrame(jumpToRealSlide));
+    settleTimer = setTimeout(normalizePosition, 220);
+  };
+  albumCarousel.addEventListener('scroll', scheduleNormalize, {passive:true});
+  albumCarousel.addEventListener('scrollend', normalizePosition, {passive:true});
+  window.addEventListener('resize', () => requestAnimationFrame(jumpToFirstReal));
 }
 async function loadAlbum() {
   if (albumLoaded) return;
