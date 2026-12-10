@@ -291,7 +291,51 @@ function renderAlbum() {
     albumCarousel.appendChild(imageButton(photo, 'album-slide', albumCarousel));
     albumGrid.appendChild(imageButton(photo, 'album-grid-item', document.querySelector('.album-grid-wrap')));
   });
+  setupInfiniteAlbumCarousel();
   document.getElementById('albumGridCount').textContent = `${albumPhotos.length} ảnh · Dùng + / − hoặc chụm hai ngón để thu phóng lưới`;
+}
+
+let albumCarouselLoopReady = false;
+function setupInfiniteAlbumCarousel() {
+  if (albumCarouselLoopReady || albumPhotos.length < 2) return;
+  albumCarouselLoopReady = true;
+
+  // Tạo một ảnh đệm ở mỗi đầu để người xem có thể vuốt vòng liên tục.
+  const firstPhoto = albumPhotos[0];
+  const lastPhoto = albumPhotos[albumPhotos.length - 1];
+  const lastClone = imageButton(lastPhoto, 'album-slide album-slide-clone', albumCarousel);
+  const firstClone = imageButton(firstPhoto, 'album-slide album-slide-clone', albumCarousel);
+  lastClone.dataset.loopClone = 'last';
+  firstClone.dataset.loopClone = 'first';
+  albumCarousel.prepend(lastClone);
+  albumCarousel.append(firstClone);
+
+  const jumpToRealSlide = () => {
+    const firstReal = albumCarousel.children[1];
+    if (firstReal) albumCarousel.scrollLeft = firstReal.offsetLeft - albumCarousel.offsetLeft;
+  };
+  requestAnimationFrame(jumpToRealSlide);
+
+  let settleTimer;
+  const normalizePosition = () => {
+    const slides = albumCarousel.querySelectorAll('.album-slide');
+    if (slides.length < 4) return;
+    const firstCloneEl = slides[0];
+    const lastCloneEl = slides[slides.length - 1];
+    const near = (a, b) => Math.abs(a - b) < 8;
+    if (near(albumCarousel.scrollLeft, firstCloneEl.offsetLeft - albumCarousel.offsetLeft)) {
+      const realLast = slides[slides.length - 2];
+      albumCarousel.scrollLeft = realLast.offsetLeft - albumCarousel.offsetLeft;
+    } else if (near(albumCarousel.scrollLeft, lastCloneEl.offsetLeft - albumCarousel.offsetLeft)) {
+      const realFirst = slides[1];
+      albumCarousel.scrollLeft = realFirst.offsetLeft - albumCarousel.offsetLeft;
+    }
+  };
+  albumCarousel.addEventListener('scroll', () => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(normalizePosition, 140);
+  }, {passive:true});
+  window.addEventListener('resize', () => requestAnimationFrame(jumpToRealSlide));
 }
 async function loadAlbum() {
   if (albumLoaded) return;
